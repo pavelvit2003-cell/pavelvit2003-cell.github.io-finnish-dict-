@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой финский словарь (300 слов) — звук FI и RU</title>
+  <style>
+    :root {
+      --bg: #081221;
+      --panel: rgba(15, 27, 46, 0.92);
+      --panel-2: #15253f;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-2: #0284c7;
+      --accent-ru: #2563eb;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(249, 115, 22, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.22), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px 14px 64px;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; display: grid; gap: 14px; }
+    header, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { font-size: 1.45rem; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: border-color 0.15s, transform 0.08s; }
+    button:hover { border-color: #38bdf8; }
+    button:active { transform: scale(0.99); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-blue { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .btn-ru { background: var(--accent-ru); border-color: #60a5fa; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .btn-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #1e3a5f;
+      border: 1px dashed #7dd3fc;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      cursor: pointer;
+    }
+    .btn-upload.has-audio {
+      border-style: solid;
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(74, 222, 128, 0.65);
+      color: #bbf7d0;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .controls input[type="search"] { flex: 1; min-width: 220px; max-width: 420px; }
+    .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .cats button.active { background: var(--accent-2); border-color: #7dd3fc; }
+    .add-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) auto; gap: 8px; }
+    .status-line { color: var(--muted); font-size: 0.84rem; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+    .status-line b { color: #7dd3fc; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .fi-word { font-weight: 700; font-size: 0.98rem; color: #e0f2fe; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(2, 132, 199, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .row-actions button { padding: 6px 9px; font-size: 0.78rem; }
+    .audio-tag { font-size: 0.72rem; color: #86efac; margin-top: 2px; }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      background: #0f2540;
+      border: 1px solid #7dd3fc;
+      color: #f0f9ff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Мой финский словарь (300 слов)</h1>
+        <p>Озвучка FI и RU: свой звук по кнопке (IndexedDB) + резервный TTS</p>
+      </div>
+      <div class="toolbar">
+        <select id="voiceFiSelect" title="Резервный голос FI"></select>
+        <select id="voiceRuSelect" title="Резервный голос RU"></select>
+        <button type="button" id="rateBtn" data-rate="1">1.0x</button>
+        <button type="button" id="stopBtn">Стоп</button>
+        <button type="button" id="exportJsonBtn">Экспорт JSON</button>
+        <label class="btn-upload" style="border-style:solid;">
+          Импорт JSON
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="btn-danger" id="resetBaseBtn">Сброс к базе</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <input type="search" id="searchInput" placeholder="Поиск по финскому слову, переводу или заметке..." />
+        <button type="button" class="btn-accent" id="randomBtn">Случайное слово</button>
+        <div class="status-line">
+          <span>Всего слов: <b id="totalCount">0</b></span>
+          <span>Показано: <b id="shownCount">0</b></span>
+          <span>Звук FI: <b id="audioFiCount">0</b></span>
+          <span>Звук RU: <b id="audioRuCount">0</b></span>
+          <span>TTS: <b id="voiceStatus">поиск...</b></span>
+        </div>
+      </div>
+      <div class="cats" id="catsBar"></div>
+    </section>
+
+    <section class="card">
+      <form class="add-row" id="addForm">
+        <input type="text" id="newFi" placeholder="По-фински" required />
+        <input type="text" id="newRu" placeholder="Перевод" required />
+        <input type="text" id="newNote" placeholder="Заметка" />
+        <select id="newCat"></select>
+        <button type="submit" class="btn-accent">+ Слово</button>
+      </form>
+    </section>
+
+    <section class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Финский</th>
+            <th>Перевод</th>
+            <th>Заметка</th>
+            <th>Категория</th>
+            <th>Звук FI / RU и действия</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DB_NAME = "fi_dict_300_audio_v2";
+    const WORDS_STORE = "words";
+    const AUDIO_STORE = "audio_files";
+
+    const CATEGORIES = [
+      "Приветствия", "Глаголы", "Существительные", "Прилагательные", "Время и числа",
+      "Еда", "Магазин и быт", "Транспорт и город", "Погода", "Местоимения",
+      "Тело и здоровье", "Одежда", "Цвета", "Люди и семья", "Учёба и работа",
+      "Эмоции и состояния", "Наречия", "Фразы"
+    ];
+
+    const RAW_WORDS = [
+      ["Hei", "Привет", "", "Приветствия"],
+      ["Moi", "Привет", "Разговорное", "Приветствия"],
+      ["Moikka", "Привет-привет", "Разговорное", "Приветствия"],
+      ["Terve", "Привет / здорово", "", "Приветствия"],
+      ["Hyvää huomenta", "Доброе утро", "", "Приветствия"],
+      ["Hyvää päivää", "Добрый день", "", "Приветствия"],
+      ["Hyvää iltaa", "Добрый вечер", "", "Приветствия"],
+      ["Hyvää yötä", "Спокойной ночи", "", "Приветствия"],
+      ["Näkemiin", "До свидания", "", "Приветствия"],
+      ["Heippa", "Пока", "", "Приветствия"],
+      ["Moimoi", "Пока-пока", "Разговорное", "Приветствия"],
+      ["Tervetuloa", "Добро пожаловать", "", "Приветствия"],
+      ["Mitä kuuluu?", "Как дела?", "", "Приветствия"],
+      ["Kiitos, hyvää", "Спасибо, хорошо", "", "Приветствия"],
+      ["Hauska tutustua", "Приятно познакомиться", "", "Приветствия"],
+      ["Nähdään pian", "Скоро увидимся", "", "Приветствия"],
+      ["Hyvää viikonloppua", "Хороших выходных", "", "Приветствия"],
+      ["Onnea", "Поздравляю / удачи", "", "Приветствия"],
+
+      ["olla", "быть", "", "Глаголы"],
+      ["tulla", "приходить / приезжать", "", "Глаголы"],
+      ["mennä", "идти / ехать", "", "Глаголы"],
+      ["tehdä", "делать", "", "Глаголы"],
+      ["sanoa", "сказать", "", "Глаголы"],
+      ["puhua", "говорить", "", "Глаголы"],
+      ["ymmärtää", "понимать", "", "Глаголы"],
+      ["tietää", "знать", "", "Глаголы"],
+      ["haluta", "хотеть", "", "Глаголы"],
+      ["voida", "мочь", "", "Глаголы"],
+      ["pitää", "нравиться / держать", "", "Глаголы"],
+      ["ostaa", "покупать", "", "Глаголы"],
+      ["maksaa", "платить / стоить", "", "Глаголы"],
+      ["syödä", "есть", "", "Глаголы"],
+      ["juoda", "пить", "", "Глаголы"],
+      ["nukkua", "спать", "", "Глаголы"],
+      ["herätä", "просыпаться", "", "Глаголы"],
+      ["asua", "жить / проживать", "", "Глаголы"],
+      ["työskennellä", "работать", "", "Глаголы"],
+      ["opiskella", "учиться", "", "Глаголы"],
+      ["lukea", "читать", "", "Глаголы"],
+      ["kirjoittaa", "писать", "", "Глаголы"],
+      ["katsoa", "смотреть", "", "Глаголы"],
+      ["kuunnella", "слушать", "", "Глаголы"],
+      ["odottaa", "ждать", "", "Глаголы"],
+      ["auttaa", "помогать", "", "Глаголы"],
+      ["löytää", "находить", "", "Глаголы"],
+      ["antaa", "давать", "", "Глаголы"],
+
+      ["talo", "дом", "", "Существительные"],
+      ["huone", "комната", "", "Существительные"],
+      ["ovi", "дверь", "", "Существительные"],
+      ["ikkuna", "окно", "", "Существительные"],
+      ["pöytä", "стол", "", "Существительные"],
+      ["tuoli", "стул", "", "Существительные"],
+      ["sänky", "кровать", "", "Существительные"],
+      ["avain", "ключ", "", "Существительные"],
+      ["kirja", "книга", "", "Существительные"],
+      ["puhelin", "телефон", "", "Существительные"],
+      ["tietokone", "компьютер", "", "Существительные"],
+      ["kauppa", "магазин", "", "Существительные"],
+      ["koulu", "школа", "", "Существительные"],
+      ["työ", "работа", "", "Существительные"],
+      ["nimi", "имя", "", "Существительные"],
+      ["maa", "страна / земля", "", "Существительные"],
+      ["kaupunki", "город", "", "Существительные"],
+      ["katu", "улица", "", "Существительные"],
+      ["raha", "деньги", "", "Существительные"],
+      ["aika", "время", "", "Существительные"],
+      ["päivä", "день", "", "Существительные"],
+      ["yö", "ночь", "", "Существительные"],
+      ["vesi", "вода", "", "Существительные"],
+      ["ruoka", "еда", "", "Существительные"],
+      ["asia", "дело / вещь", "", "Существительные"],
+      ["kysymys", "вопрос", "", "Существительные"],
+
+      ["hyvä", "хороший", "", "Прилагательные"],
+      ["huono", "плохой", "", "Прилагательные"],
+      ["iso", "большой", "", "Прилагательные"],
+      ["pieni", "маленький", "", "Прилагательные"],
+      ["uusi", "новый", "", "Прилагательные"],
+      ["vanha", "старый", "", "Прилагательные"],
+      ["helppo", "лёгкий / простой", "", "Прилагательные"],
+      ["vaikea", "трудный", "", "Прилагательные"],
+      ["kaunis", "красивый", "", "Прилагательные"],
+      ["lämmin", "тёплый", "", "Прилагательные"],
+      ["kylmä", "холодный", "", "Прилагательные"],
+      ["nopea", "быстрый", "", "Прилагательные"],
+      ["hidas", "медленный", "", "Прилагательные"],
+      ["kallis", "дорогой", "", "Прилагательные"],
+      ["halpa", "дешёвый", "", "Прилагательные"],
+      ["tärkeä", "важный", "", "Прилагательные"],
+      ["oikea", "правильный / правый", "", "Прилагательные"],
+      ["väärä", "неправильный", "", "Прилагательные"],
+      ["vapaa", "свободный", "", "Прилагательные"],
+      ["hiljainen", "тихий", "", "Прилагательные"],
+
+      ["yksi", "один", "", "Время и числа"],
+      ["kaksi", "два", "", "Время и числа"],
+      ["kolme", "три", "", "Время и числа"],
+      ["neljä", "четыре", "", "Время и числа"],
+      ["viisi", "пять", "", "Время и числа"],
+      ["kuusi", "шесть", "", "Время и числа"],
+      ["seitsemän", "семь", "", "Время и числа"],
+      ["kahdeksan", "восемь", "", "Время и числа"],
+      ["yhdeksän", "девять", "", "Время и числа"],
+      ["kymmenen", "десять", "", "Время и числа"],
+      ["sata", "сто", "", "Время и числа"],
+      ["tuhat", "тысяча", "", "Время и числа"],
+      ["tänään", "сегодня", "", "Время и числа"],
+      ["eilen", "вчера", "", "Время и числа"],
+      ["huomenna", "завтра", "", "Время и числа"],
+      ["nyt", "сейчас", "", "Время и числа"],
+      ["aamu", "утро", "", "Время и числа"],
+      ["ilta", "вечер", "", "Время и числа"],
+      ["viikko", "неделя", "", "Время и числа"],
+      ["kuukausi", "месяц", "", "Время и числа"],
+      ["vuosi", "год", "", "Время и числа"],
+      ["tunti", "час", "", "Время и числа"],
+
+      ["leipä", "хлеб", "", "Еда"],
+      ["voi", "масло", "", "Еда"],
+      ["juusto", "сыр", "", "Еда"],
+      ["maito", "молоко", "", "Еда"],
+      ["kahvi", "кофе", "", "Еда"],
+      ["tee", "чай", "", "Еда"],
+      ["mehu", "сок", "", "Еда"],
+      ["liha", "мясо", "", "Еда"],
+      ["kana", "курица", "", "Еда"],
+      ["kala", "рыба", "", "Еда"],
+      ["muna", "яйцо", "", "Еда"],
+      ["peruna", "картофель", "", "Еда"],
+      ["riisi", "рис", "", "Еда"],
+      ["keitto", "суп", "", "Еда"],
+      ["salaatti", "салат", "", "Еда"],
+      ["hedelmä", "фрукт", "", "Еда"],
+      ["omena", "яблоко", "", "Еда"],
+      ["banaani", "банан", "", "Еда"],
+      ["sokeri", "сахар", "", "Еда"],
+      ["suola", "соль", "", "Еда"],
+      ["kakku", "торт / пирожное", "", "Еда"],
+      ["ravintola", "ресторан", "", "Еда"],
+
+      ["hinta", "цена", "", "Магазин и быт"],
+      ["kuitti", "чек", "", "Магазин и быт"],
+      ["kortti", "карта", "", "Магазин и быт"],
+      ["käteinen", "наличные", "", "Магазин и быт"],
+      ["kassi", "пакет / сумка", "", "Магазин и быт"],
+      ["kori", "корзина", "", "Магазин и быт"],
+      ["alennus", "скидка", "", "Магазин и быт"],
+      ["auki", "открыто", "", "Магазин и быт"],
+      ["kiinni", "закрыто", "", "Магазин и быт"],
+      ["pyykki", "стирка / бельё", "", "Магазин и быт"],
+      ["saippua", "мыло", "", "Магазин и быт"],
+      ["pyyhe", "полотенце", "", "Магазин и быт"],
+      ["roska", "мусор", "", "Магазин и быт"],
+      ["lamppu", "лампа", "", "Магазин и быт"],
+      ["laturi", "зарядка", "", "Магазин и быт"],
+      ["lasi", "стакан / стекло", "", "Магазин и быт"],
+
+      ["bussi", "автобус", "", "Транспорт и город"],
+      ["juna", "поезд", "", "Транспорт и город"],
+      ["auto", "машина", "", "Транспорт и город"],
+      ["pyörä", "велосипед", "", "Транспорт и город"],
+      ["asema", "станция / вокзал", "", "Транспорт и город"],
+      ["pysäkki", "остановка", "", "Транспорт и город"],
+      ["lippu", "билет", "", "Транспорт и город"],
+      ["kartta", "карта", "", "Транспорт и город"],
+      ["silta", "мост", "", "Транспорт и город"],
+      ["tori", "площадь / рынок", "", "Транспорт и город"],
+      ["puisto", "парк", "", "Транспорт и город"],
+      ["pankki", "банк", "", "Транспорт и город"],
+      ["posti", "почта", "", "Транспорт и город"],
+      ["apteekki", "аптека", "", "Транспорт и город"],
+      ["sairaala", "больница", "", "Транспорт и город"],
+      ["lentokenttä", "аэропорт", "", "Транспорт и город"],
+
+      ["sää", "погода", "", "Погода"],
+      ["aurinko", "солнце", "", "Погода"],
+      ["pilvi", "облако", "", "Погода"],
+      ["sade", "дождь", "", "Погода"],
+      ["lumi", "снег", "", "Погода"],
+      ["tuuli", "ветер", "", "Погода"],
+      ["pakkanen", "мороз", "", "Погода"],
+      ["jää", "лёд", "", "Погода"],
+      ["taivas", "небо", "", "Погода"],
+      ["lämpötila", "температура", "", "Погода"],
+      ["kevät", "весна", "", "Погода"],
+      ["talvi", "зима", "", "Погода"],
+
+      ["minä", "я", "", "Местоимения"],
+      ["sinä", "ты", "", "Местоимения"],
+      ["hän", "он / она", "", "Местоимения"],
+      ["me", "мы", "", "Местоимения"],
+      ["te", "вы", "", "Местоимения"],
+      ["he", "они", "", "Местоимения"],
+      ["tämä", "этот", "", "Местоимения"],
+      ["tuo", "тот", "", "Местоимения"],
+      ["se", "оно / это", "", "Местоимения"],
+      ["mikä", "что / который", "", "Местоимения"],
+      ["kuka", "кто", "", "Местоимения"],
+      ["missä", "где", "", "Местоимения"],
+      ["minne", "куда", "", "Местоимения"],
+      ["miksi", "почему", "", "Местоимения"],
+
+      ["pää", "голова", "", "Тело и здоровье"],
+      ["silmä", "глаз", "", "Тело и здоровье"],
+      ["korva", "ухо", "", "Тело и здоровье"],
+      ["nenä", "нос", "", "Тело и здоровье"],
+      ["suu", "рот", "", "Тело и здоровье"],
+      ["käsi", "рука", "", "Тело и здоровье"],
+      ["jalka", "нога", "", "Тело и здоровье"],
+      ["sydän", "сердце", "", "Тело и здоровье"],
+      ["selkä", "спина", "", "Тело и здоровье"],
+      ["hammas", "зуб", "", "Тело и здоровье"],
+      ["terveys", "здоровье", "", "Тело и здоровье"],
+      ["kipu", "боль", "", "Тело и здоровье"],
+      ["kuume", "температура / жар", "", "Тело и здоровье"],
+      ["lääke", "лекарство", "", "Тело и здоровье"],
+
+      ["vaatteet", "одежда", "", "Одежда"],
+      ["paita", "рубашка / футболка", "", "Одежда"],
+      ["housut", "брюки / штаны", "", "Одежда"],
+      ["takki", "куртка / пальто", "", "Одежда"],
+      ["mekko", "платье", "", "Одежда"],
+      ["hame", "юбка", "", "Одежда"],
+      ["kenkä", "обувь / ботинок", "", "Одежда"],
+      ["sukka", "носок", "", "Одежда"],
+      ["hattu", "шапка / шляпа", "", "Одежда"],
+      ["pipo", "шапка-бини", "", "Одежда"],
+      ["hanskat", "перчатки", "", "Одежда"],
+      ["vyö", "ремень", "", "Одежда"],
+
+      ["valkoinen", "белый", "", "Цвета"],
+      ["musta", "чёрный", "", "Цвета"],
+      ["punainen", "красный", "", "Цвета"],
+      ["sininen", "синий", "", "Цвета"],
+      ["vihreä", "зелёный", "", "Цвета"],
+      ["keltainen", "жёлтый", "", "Цвета"],
+      ["oranssi", "оранжевый", "", "Цвета"],
+      ["harmaa", "серый", "", "Цвета"],
+      ["ruskea", "коричневый", "", "Цвета"],
+      ["vaaleanpunainen", "розовый", "", "Цвета"],
+
+      ["perhe", "семья", "", "Люди и семья"],
+      ["äiti", "мать / мама", "", "Люди и семья"],
+      ["isä", "отец / папа", "", "Люди и семья"],
+      ["lapsi", "ребёнок", "", "Люди и семья"],
+      ["poika", "сын / мальчик", "", "Люди и семья"],
+      ["tyttö", "дочь / девочка", "", "Люди и семья"],
+      ["veli", "брат", "", "Люди и семья"],
+      ["sisko", "сестра", "", "Люди и семья"],
+      ["puoliso", "супруг(а)", "", "Люди и семья"],
+      ["isoäiti", "бабушка", "", "Люди и семья"],
+      ["isovanhemmat", "дедушка и бабушка", "", "Люди и семья"],
+      ["ystävä", "друг", "", "Люди и семья"],
+      ["kaveri", "приятель", "", "Люди и семья"],
+      ["naapuri", "сосед", "", "Люди и семья"],
+      ["ihminen", "человек", "", "Люди и семья"],
+      ["mies", "мужчина", "", "Люди и семья"],
+
+      ["opiskelija", "студент / учащийся", "", "Учёба и работа"],
+      ["opettaja", "учитель / преподаватель", "", "Учёба и работа"],
+      ["kurssi", "курс", "", "Учёба и работа"],
+      ["tunti", "урок / пара", "", "Учёба и работа"],
+      ["läksy", "домашнее задание", "", "Учёба и работа"],
+      ["koe", "экзамен / тест", "", "Учёба и работа"],
+      ["arvosana", "оценка", "", "Учёба и работа"],
+      ["sanakirja", "словарь", "", "Учёба и работа"],
+      ["sana", "слово", "", "Учёба и работа"],
+      ["lause", "предложение", "", "Учёба и работа"],
+      ["kieli", "язык", "", "Учёба и работа"],
+      ["toimisto", "офис", "", "Учёба и работа"],
+      ["kokous", "встреча / собрание", "", "Учёба и работа"],
+      ["palkka", "зарплата", "", "Учёба и работа"],
+
+      ["iloinen", "радостный", "", "Эмоции и состояния"],
+      ["surullinen", "грустный", "", "Эмоции и состояния"],
+      ["väsynyt", "уставший", "", "Эмоции и состояния"],
+      ["nälkä", "голод", "", "Эмоции и состояния"],
+      ["jano", "жажда", "", "Эмоции и состояния"],
+      ["vihainen", "злой", "", "Эмоции и состояния"],
+      ["pelokas", "испуганный", "", "Эмоции и состояния"],
+      ["huolissaan", "обеспокоенный", "", "Эмоции и состояния"],
+      ["onnellinen", "счастливый", "", "Эмоции и состояния"],
+      ["rauhallinen", "спокойный", "", "Эмоции и состояния"],
+      ["kiire", "спешка / некогда", "", "Эмоции и состояния"],
+      ["tylsä", "скучный", "", "Эмоции и состояния"],
+      ["kiinnostunut", "заинтересованный", "", "Эмоции и состояния"],
+      ["yllätys", "сюрприз", "", "Эмоции и состояния"],
+
+      ["kyllä", "да", "", "Наречия"],
+      ["ei", "нет", "", "Наречия"],
+      ["ehkä", "может быть", "", "Наречия"],
+      ["aina", "всегда", "", "Наречия"],
+      ["usein", "часто", "", "Наречия"],
+      ["joskus", "иногда", "", "Наречия"],
+      ["harvoin", "редко", "", "Наречия"],
+      ["koskaan", "никогда", "", "Наречия"],
+      ["täällä", "здесь", "", "Наречия"],
+      ["siellä", "там", "", "Наречия"],
+      ["hyvin", "хорошо", "", "Наречия"],
+      ["huonosti", "плохо", "", "Наречия"],
+      ["liian", "слишком", "", "Наречия"],
+      ["vain", "только", "", "Наречия"],
+
+      ["kiitos", "спасибо", "", "Фразы"],
+      ["kiitos paljon", "большое спасибо", "", "Фразы"],
+      ["ole hyvä", "пожалуйста", "", "Фразы"],
+      ["anteeksi", "извините", "", "Фразы"],
+      ["en ymmärrä", "я не понимаю", "", "Фразы"],
+      ["voitko auttaa?", "можешь помочь?", "", "Фразы"],
+      ["puhutko englantia?", "ты говоришь по-английски?", "", "Фразы"],
+      ["en puhu suomea", "я не говорю по-фински", "", "Фразы"],
+      ["mitä tämä maksaa?", "сколько это стоит?", "", "Фразы"],
+      ["missä on vessa?", "где туалет?", "", "Фразы"],
+      ["ei haittaa", "ничего страшного", "", "Фразы"],
+      ["selvä", "понятно / ясно", "", "Фразы"],
+      ["hetkinen", "минуточку", "", "Фразы"],
+      ["onneksi olkoon", "поздравляю", "", "Фразы"],
+      ["hyvää matkaa", "счастливого пути", "", "Фразы"],
+      ["minulla on kiire", "я спешу", "", "Фразы"]
+    ];
+
+    const DEFAULT_WORDS = RAW_WORDS.map(([fi, ru, note, cat], idx) => ({
+      id: "w_" + (idx + 1),
+      fi,
+      ru,
+      note,
+      cat
+    }));
+
+    let db = null;
+    let words = [];
+    let audioMeta = new Map();
+    let activeCategory = "Все";
+    let playbackRate = 1.0;
+    let currentAudioEl = null;
+    let currentObjectUrl = null;
+    let voices = [];
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          if (!d.objectStoreNames.contains(WORDS_STORE)) d.createObjectStore(WORDS_STORE, { keyPath: "id" });
+          if (!d.objectStoreNames.contains(AUDIO_STORE)) d.createObjectStore(AUDIO_STORE, { keyPath: "key" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function txGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function txPut(storeName, val) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(val);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function txDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function txClear(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function txGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function stopAllAudio() {
+      if (currentAudioEl) {
+        currentAudioEl.pause();
+        currentAudioEl.currentTime = 0;
+        currentAudioEl = null;
+      }
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function updateVoiceStatus() {
+      const fi = document.getElementById("voiceFiSelect").value || "auto";
+      const ru = document.getElementById("voiceRuSelect").value || "auto";
+      document.getElementById("voiceStatus").textContent = `FI: ${fi} · RU: ${ru}`;
+    }
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("voiceStatus").textContent = "недоступен";
+        return;
+      }
+      voices = window.speechSynthesis.getVoices() || [];
+      const fiVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("fi"));
+      const ruVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("ru"));
+
+      const fillSelect = (sel, list, preferredRegex) => {
+        const prev = sel.value;
+        sel.innerHTML = "";
+        const source = list.length ? list : voices;
+        source.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          sel.appendChild(opt);
+        });
+        const match = source.find(v => preferredRegex.test(v.name));
+        if (prev && [...sel.options].some(o => o.value === prev)) {
+          sel.value = prev;
+        } else if (match) {
+          sel.value = match.name;
+        }
+      };
+
+      fillSelect(document.getElementById("voiceFiSelect"), fiVoices, /sara|heidi/i);
+      fillSelect(document.getElementById("voiceRuSelect"), ruVoices, /google|irina|svetlana|daria|elena/i);
+      updateVoiceStatus();
+    }
+
+    function speakFallback(text, lang) {
+      if (!("speechSynthesis" in window)) {
+        toast("Нет звука и недоступен TTS");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const isRu = lang === "ru";
+      u.lang = isRu ? "ru-RU" : "fi-FI";
+      u.rate = playbackRate;
+      u.pitch = 1.0;
+      const selId = isRu ? "voiceRuSelect" : "voiceFiSelect";
+      const chosenName = document.getElementById(selId).value;
+      const v = voices.find(item => item.name === chosenName);
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }
+
+    async function playWord(word, lang) {
+      stopAllAudio();
+      const key = `${word.id}_${lang}`;
+      const text = lang === "ru" ? word.ru : word.fi;
+      const rec = await txGet(AUDIO_STORE, key);
+      if (rec && rec.blob) {
+        currentObjectUrl = URL.createObjectURL(rec.blob);
+        const audio = new Audio(currentObjectUrl);
+        audio.playbackRate = playbackRate;
+        currentAudioEl = audio;
+        audio.onended = () => stopAllAudio();
+        audio.onerror = () => {
+          stopAllAudio();
+          speakFallback(text, lang);
+        };
+        await audio.play().catch(() => speakFallback(text, lang));
+        return;
+      }
+      speakFallback(text, lang);
+    }
+
+    async function attachAudio(wordId, lang, file) {
+      if (!file) return;
+      const key = `${wordId}_${lang}`;
+      await txPut(AUDIO_STORE, {
+        key,
+        wordId,
+        lang,
+        name: file.name,
+        mime: file.type || "audio/mpeg",
+        size: file.size || 0,
+        blob: file
+      });
+      audioMeta.set(key, { name: file.name, mime: file.type || "audio/mpeg", size: file.size || 0 });
+      render();
+      toast(`Звук ${lang.toUpperCase()} сохранён: ${file.name}`);
+    }
+
+    async function removeAudio(wordId, lang) {
+      stopAllAudio();
+      const key = `${wordId}_${lang}`;
+      await txDelete(AUDIO_STORE, key);
+      audioMeta.delete(key);
+      render();
+      toast(`Звук ${lang.toUpperCase()} удалён`);
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById("newCat");
+      sel.innerHTML = "";
+      CATEGORIES.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderCategories() {
+      const cats = ["Все", ...CATEGORIES];
+      const bar = document.getElementById("catsBar");
+      bar.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat;
+        btn.classList.toggle("active", cat === activeCategory);
+        btn.onclick = () => {
+          activeCategory = cat;
+          render();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function render() {
+      renderCategories();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = words.filter(w => {
+        const catOk = activeCategory === "Все" || w.cat === activeCategory;
+        const qOk = !q ||
+          w.fi.toLowerCase().includes(q) ||
+          w.ru.toLowerCase().includes(q) ||
+          (w.note || "").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      let fiCount = 0;
+      let ruCount = 0;
+      audioMeta.forEach((_, k) => {
+        if (k.endsWith("_fi")) fiCount++;
+        if (k.endsWith("_ru")) ruCount++;
+      });
+
+      document.getElementById("totalCount").textContent = words.length;
+      document.getElementById("shownCount").textContent = filtered.length;
+      document.getElementById("audioFiCount").textContent = fiCount;
+      document.getElementById("audioRuCount").textContent = ruCount;
+
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+
+      filtered.forEach(w => {
+        const tr = document.createElement("tr");
+        const keyFi = `${w.id}_fi`;
+        const keyRu = `${w.id}_ru`;
+        const hasFi = audioMeta.has(keyFi);
+        const hasRu = audioMeta.has(keyRu);
+
+        const tdFi = document.createElement("td");
+        tdFi.innerHTML = `<div class="fi-word">${escapeHtml(w.fi)}</div>${
+          hasFi ? `<div class="audio-tag">♪ FI: ${escapeHtml(audioMeta.get(keyFi).name)}</div>` : ""
+        }`;
+
+        const tdRu = document.createElement("td");
+        tdRu.innerHTML = `<div>${escapeHtml(w.ru)}</div>${
+          hasRu ? `<div class="audio-tag">♪ RU: ${escapeHtml(audioMeta.get(keyRu).name)}</div>` : ""
+        }`;
+
+        const tdNote = document.createElement("td");
+        tdNote.style.color = "var(--muted)";
+        tdNote.textContent = w.note || "—";
+
+        const tdCat = document.createElement("td");
+        tdCat.innerHTML = `<span class="badge">${escapeHtml(w.cat)}</span>`;
+
+        const tdAct = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+
+        const playFiBtn = document.createElement("button");
+        playFiBtn.type = "button";
+        playFiBtn.className = "btn-blue";
+        playFiBtn.textContent = hasFi ? "▶ FI" : "🔊 FI";
+        playFiBtn.onclick = () => playWord(w, "fi");
+
+        const playRuBtn = document.createElement("button");
+        playRuBtn.type = "button";
+        playRuBtn.className = "btn-ru";
+        playRuBtn.textContent = hasRu ? "▶ RU" : "🔊 RU";
+        playRuBtn.onclick = () => playWord(w, "ru");
+
+        const makeUpload = (lang, hasAudio) => {
+          const upper = lang.toUpperCase();
+          const lbl = document.createElement("label");
+          lbl.className = "btn-upload" + (hasAudio ? " has-audio" : "");
+          lbl.title = hasAudio ? `Заменить файл ${upper}` : `Выбрать файл ${upper}`;
+          lbl.textContent = hasAudio ? `${upper} ✓` : upper;
+          const inp = document.createElement("input");
+          inp.type = "file";
+          inp.accept = "audio/*";
+          inp.hidden = true;
+          inp.onchange = e => {
+            const f = e.target.files?.[0];
+            if (f) attachAudio(w.id, lang, f);
+            e.target.value = "";
+          };
+          lbl.appendChild(inp);
+          return lbl;
+        };
+
+        actions.append(playFiBtn, playRuBtn, makeUpload("fi", hasFi), makeUpload("ru", hasRu));
+
+        if (hasFi) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn-danger";
+          b.textContent = "−FI";
+          b.title = "Удалить файл FI";
+          b.onclick = () => removeAudio(w.id, "fi");
+          actions.appendChild(b);
+        }
+        if (hasRu) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn-danger";
+          b.textContent = "−RU";
+          b.title = "Удалить файл RU";
+          b.onclick = () => removeAudio(w.id, "ru");
+          actions.appendChild(b);
+        }
+
+        const delWordBtn = document.createElement("button");
+        delWordBtn.type = "button";
+        delWordBtn.className = "btn-danger";
+        delWordBtn.title = "Удалить слово";
+        delWordBtn.textContent = "✕";
+        delWordBtn.onclick = async () => {
+          stopAllAudio();
+          await txDelete(WORDS_STORE, w.id);
+          await txDelete(AUDIO_STORE, keyFi);
+          await txDelete(AUDIO_STORE, keyRu);
+          words = words.filter(item => item.id !== w.id);
+          audioMeta.delete(keyFi);
+          audioMeta.delete(keyRu);
+          render();
+          toast("Слово удалено");
+        };
+        actions.appendChild(delWordBtn);
+
+        tdAct.appendChild(actions);
+        tr.append(tdFi, tdRu, tdNote, tdCat, tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("addForm").onsubmit = async e => {
+      e.preventDefault();
+      const fi = document.getElementById("newFi").value.trim();
+      const ru = document.getElementById("newRu").value.trim();
+      const note = document.getElementById("newNote").value.trim();
+      const cat = document.getElementById("newCat").value;
+      if (!fi || !ru) return;
+      const item = { id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), fi, ru, note, cat };
+      await txPut(WORDS_STORE, item);
+      words.unshift(item);
+      e.target.reset();
+      render();
+      toast("Слово добавлено");
+    };
+
+    document.getElementById("randomBtn").onclick = () => {
+      if (!words.length) return;
+      const w = words[Math.floor(Math.random() * words.length)];
+      document.getElementById("searchInput").value = w.fi;
+      activeCategory = "Все";
+      render();
+      playWord(w, "fi");
+    };
+
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("stopBtn").onclick = stopAllAudio;
+    document.getElementById("rateBtn").onclick = function () {
+      playbackRate = playbackRate === 1.0 ? 0.8 : 1.0;
+      this.textContent = playbackRate.toFixed(1) + "x";
+    };
+    document.getElementById("voiceFiSelect").onchange = updateVoiceStatus;
+    document.getElementById("voiceRuSelect").onchange = updateVoiceStatus;
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const payload = words.map(w => ({
+        ...w,
+        hasAudioFi: audioMeta.has(`${w.id}_fi`),
+        hasAudioRu: audioMeta.has(`${w.id}_ru`)
+      }));
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "finnish-words-300.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    document.getElementById("importJsonInput").onchange = async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const arr = JSON.parse(await f.text());
+        if (Array.isArray(arr)) {
+          for (const item of arr) {
+            if (item && item.fi && item.ru) {
+              const rec = {
+                id: item.id || ("w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+                fi: String(item.fi),
+                ru: String(item.ru),
+                note: String(item.note || ""),
+                cat: CATEGORIES.includes(item.cat) ? item.cat : "Фразы"
+              };
+              await txPut(WORDS_STORE, rec);
+              if (!words.some(x => x.id === rec.id)) words.push(rec);
+            }
+          }
+          render();
+          toast("Слова импортированы");
+        }
+      } catch {
+        toast("Ошибка чтения JSON");
+      }
+      e.target.value = "";
+    };
+
+    document.getElementById("resetBaseBtn").onclick = async () => {
+      stopAllAudio();
+      await txClear(WORDS_STORE);
+      for (const w of DEFAULT_WORDS) await txPut(WORDS_STORE, w);
+      words = DEFAULT_WORDS.slice();
+      activeCategory = "Все";
+      document.getElementById("searchInput").value = "";
+      render();
+      toast("База из 300 слов восстановлена");
+    };
+
+    (async () => {
+      renderCategorySelect();
+      db = await openDb();
+      let storedWords = await txGetAll(WORDS_STORE);
+      if (!storedWords.length) {
+        for (const w of DEFAULT_WORDS) await txPut(WORDS_STORE, w);
+        storedWords = DEFAULT_WORDS.slice();
+      }
+      words = storedWords;
+
+      const storedAudio = await txGetAll(AUDIO_STORE);
+      audioMeta = new Map(storedAudio.map(a => [a.key, { name: a.name, mime: a.mime, size: a.size }]));
+
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
